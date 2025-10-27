@@ -1,0 +1,449 @@
+{% extends "base.html" %}
+
+{% block title %}Accident Detection - Upload Image/Video{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-area {
+        border: 3px dashed #3498db;
+        border-radius: 15px;
+        padding: 60px 20px;
+        text-align: center;
+        background: #f8f9fa;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin: 20px 0;
+    }
+
+    .upload-area:hover {
+        border-color: #2ecc71;
+        background: #e8f5e9;
+    }
+
+    .upload-area.dragover {
+        border-color: #2ecc71;
+        background: #d4edda;
+    }
+
+    .preview-image {
+        max-width: 100%;
+        max-height: 400px;
+        border-radius: 10px;
+        margin-top: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .model-selector {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .model-option {
+        padding: 15px;
+        border: 2px solid #ecf0f1;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .model-option:hover {
+        border-color: #3498db;
+        background: #f8f9fa;
+    }
+
+    .loading-spinner {
+        display: none;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .loading-spinner.active {
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header text-center">
+                    <i class="fas fa-camera"></i> Accident Detection - Upload Image/Video
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <!-- Upload Options -->
+                                <div class="mb-4">
+                                    <div class="btn-group w-100" role="group" aria-label="Upload options">
+                                        <input type="radio" class="btn-check" name="uploadType" id="uploadFile" autocomplete="off" checked>
+                                        <label class="btn btn-outline-primary" for="uploadFile">
+                                            <i class="fas fa-folder-open"></i> Upload File
+                                        </label>
+
+                                        <input type="radio" class="btn-check" name="uploadType" id="uploadCamera" autocomplete="off">
+                                        <label class="btn btn-outline-success" for="uploadCamera">
+                                            <i class="fas fa-camera"></i> Use Camera
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- File Upload Area -->
+                                <div class="upload-area" id="uploadArea">
+                                    <i class="fas fa-cloud-upload-alt fa-4x text-primary mb-3"></i>
+                                    <h4>Drag & Drop Image or Video Here</h4>
+                                    <p class="text-muted">or click to browse</p>
+                                    <input type="file" name="file" id="fileInput"
+                                           accept="image/*,video/*" style="display: none;" required>
+                                    <button type="button" class="btn btn-primary btn-custom mt-3"
+                                            onclick="document.getElementById('fileInput').click()">
+                                        <i class="fas fa-folder-open"></i> Select File
+                                    </button>
+                                </div>
+
+                                <!-- Camera Upload Area -->
+                                <div class="upload-area" id="cameraArea" style="display: none;">
+                                    <i class="fas fa-camera fa-4x text-success mb-3"></i>
+                                    <h4>Capture from Camera</h4>
+                                    <p class="text-muted">Take a photo or record a video</p>
+                                    <button type="button" class="btn btn-success btn-custom mt-3" id="startCameraBtn">
+                                        <i class="fas fa-video"></i> Start Camera
+                                    </button>
+                                    <div id="cameraContainer" style="display: none; margin-top: 20px;">
+                                        <video id="cameraVideo" autoplay playsinline style="max-width: 100%; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);"></video>
+                                        <div class="mt-3">
+                                            <button type="button" class="btn btn-primary btn-sm me-2" id="capturePhotoBtn">
+                                                <i class="fas fa-camera"></i> Take Photo
+                                            </button>
+                                            <button type="button" class="btn btn-warning btn-sm me-2" id="startRecordingBtn">
+                                                <i class="fas fa-circle"></i> Start Recording
+                                            </button>
+                                            <button type="button" class="btn btn-danger btn-sm" id="stopCameraBtn">
+                                                <i class="fas fa-stop"></i> Stop Camera
+                                            </button>
+                                        </div>
+                                        <canvas id="photoCanvas" style="display: none;"></canvas>
+                                    </div>
+                                </div>
+
+                                <!-- Media Preview -->
+                                <div id="mediaPreview" style="display: none; text-align: center;">
+                                    <h5 class="mt-3">Selected File:</h5>
+                                    <div id="previewContainer">
+                                        <!-- Image or video preview will be inserted here -->
+                                    </div>
+                                    <div class="mt-3">
+                                        <button type="button" class="btn btn-secondary btn-sm"
+                                                onclick="removeFile()">
+                                            <i class="fas fa-times"></i> Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <!-- Model Selection -->
+                                <div class="model-selector">
+                                    <h5 class="mb-3">
+                                        <i class="fas fa-brain"></i> Select YOLO Model
+                                    </h5>
+
+                                    <div class="model-option">
+                                        <input type="radio" name="model" id="yolov8"
+                                               value="yolov8" checked>
+                                        <label for="yolov8" class="ms-2" style="cursor: pointer;">
+                                            <strong>YOLOv8</strong><br>
+                                            <small class="text-muted">Fast & Reliable</small>
+                                        </label>
+                                    </div>
+
+                                    <div class="model-option">
+                                        <input type="radio" name="model" id="yolov9"
+                                               value="yolov9">
+                                        <label for="yolov9" class="ms-2" style="cursor: pointer;">
+                                            <strong>YOLOv9</strong><br>
+                                            <small class="text-muted">Enhanced Accuracy</small>
+                                        </label>
+                                    </div>
+
+                                    <div class="model-option">
+                                        <input type="radio" name="model" id="yolov11"
+                                               value="yolov11">
+                                        <label for="yolov11" class="ms-2" style="cursor: pointer;">
+                                            <strong>YOLOv11</strong><br>
+                                            <small class="text-muted">Cutting-edge Performance</small>
+                                        </label>
+                                    </div>
+
+                                    <div class="alert alert-info mt-3">
+                                        <small>
+                                            <i class="fas fa-info-circle"></i>
+                                            All models are trained on accident detection datasets
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <div class="d-grid mt-3">
+                                    <button type="submit" class="btn btn-success btn-custom btn-lg" id="detectBtn">
+                                        <i class="fas fa-search"></i> Detect Accident
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Loading Spinner -->
+                        <div class="loading-spinner" id="loadingSpinner">
+                            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <h5 class="mt-3">Analyzing media with AI...</h5>
+                            <p class="text-muted">This may take a few seconds</p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <i class="fas fa-info-circle"></i> Instructions
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-check-circle text-success"></i> Supported Formats</h6>
+                            <ul>
+                                <li><strong>Images:</strong> JPG, JPEG, PNG, GIF</li>
+                                <li><strong>Videos:</strong> MP4, AVI, MOV, MKV</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-lightbulb text-warning"></i> Tips</h6>
+                            <ul>
+                                <li>Use clear, well-lit media</li>
+                                <li>File size up to 100MB</li>
+                                <li>Higher resolution = better accuracy</li>
+                                <li>Videos are processed frame-by-frame</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const uploadArea = document.getElementById('uploadArea');
+    const cameraArea = document.getElementById('cameraArea');
+    const fileInput = document.getElementById('fileInput');
+    const mediaPreview = document.getElementById('mediaPreview');
+    const previewContainer = document.getElementById('previewContainer');
+    const uploadForm = document.getElementById('uploadForm');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+
+    let stream = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    // Upload type switching
+    document.querySelectorAll('input[name="uploadType"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            if (e.target.id === 'uploadFile') {
+                uploadArea.style.display = 'block';
+                cameraArea.style.display = 'none';
+                mediaPreview.style.display = 'none';
+                stopCamera();
+            } else if (e.target.id === 'uploadCamera') {
+                uploadArea.style.display = 'none';
+                cameraArea.style.display = 'block';
+                mediaPreview.style.display = 'none';
+                fileInput.value = '';
+            }
+        });
+    });
+
+    // Drag and drop functionality
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            handleFileSelect();
+        }
+    });
+
+    // File selection
+    fileInput.addEventListener('change', handleFileSelect);
+
+    function handleFileSelect() {
+        const file = fileInput.files[0];
+        if (file) {
+            const fileType = file.type.split('/')[0]; // 'image' or 'video'
+
+            if (fileType === 'image') {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewContainer.innerHTML = `<img id="preview" class="preview-image" src="${e.target.result}" alt="Preview">`;
+                    uploadArea.style.display = 'none';
+                    mediaPreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else if (fileType === 'video') {
+                const videoURL = URL.createObjectURL(file);
+                previewContainer.innerHTML = `
+                    <video id="preview" class="preview-image" controls style="max-width: 100%; max-height: 400px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+                        <source src="${videoURL}" type="${file.type}">
+                        Your browser does not support the video tag.
+                    </video>
+                `;
+                uploadArea.style.display = 'none';
+                mediaPreview.style.display = 'block';
+            }
+        }
+    }
+
+    function removeFile() {
+        fileInput.value = '';
+        previewContainer.innerHTML = '';
+        uploadArea.style.display = 'block';
+        mediaPreview.style.display = 'none';
+    }
+
+    // Camera functionality
+    document.getElementById('startCameraBtn').addEventListener('click', startCamera);
+    document.getElementById('capturePhotoBtn').addEventListener('click', capturePhoto);
+    document.getElementById('startRecordingBtn').addEventListener('click', startRecording);
+    document.getElementById('stopCameraBtn').addEventListener('click', stopCamera);
+
+    async function startCamera() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { width: 640, height: 480 },
+                audio: true
+            });
+
+            const video = document.getElementById('cameraVideo');
+            video.srcObject = stream;
+            document.getElementById('cameraContainer').style.display = 'block';
+            document.getElementById('startCameraBtn').style.display = 'none';
+        } catch (error) {
+            alert('Error accessing camera: ' + error.message);
+        }
+    }
+
+    function capturePhoto() {
+        const video = document.getElementById('cameraVideo');
+        const canvas = document.getElementById('photoCanvas');
+        const context = canvas.getContext('2d');
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob((blob) => {
+            const file = new File([blob], 'camera_capture.jpg', { type: 'image/jpeg' });
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            fileInput.files = dataTransfer.files;
+
+            previewContainer.innerHTML = `<img id="preview" class="preview-image" src="${canvas.toDataURL()}" alt="Captured Photo">`;
+            cameraArea.style.display = 'none';
+            mediaPreview.style.display = 'block';
+            stopCamera();
+        }, 'image/jpeg');
+    }
+
+    function startRecording() {
+        recordedChunks = [];
+        const options = { mimeType: 'video/webm;codecs=vp9' };
+
+        try {
+            mediaRecorder = new MediaRecorder(stream, options);
+        } catch (error) {
+            mediaRecorder = new MediaRecorder(stream);
+        }
+
+        mediaRecorder.ondataavailable = (event) => {
+            if (event.data.size > 0) {
+                recordedChunks.push(event.data);
+            }
+        };
+
+        mediaRecorder.onstop = () => {
+            const blob = new Blob(recordedChunks, { type: 'video/webm' });
+            const file = new File([blob], 'camera_recording.webm', { type: 'video/webm' });
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            fileInput.files = dataTransfer.files;
+
+            const videoURL = URL.createObjectURL(blob);
+            previewContainer.innerHTML = `
+                <video id="preview" class="preview-image" controls style="max-width: 100%; max-height: 400px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+                    <source src="${videoURL}" type="video/webm">
+                    Your browser does not support the video tag.
+                </video>
+            `;
+            cameraArea.style.display = 'none';
+            mediaPreview.style.display = 'block';
+            stopCamera();
+        };
+
+        mediaRecorder.start();
+        document.getElementById('startRecordingBtn').innerHTML = '<i class="fas fa-stop"></i> Stop Recording';
+        document.getElementById('startRecordingBtn').onclick = stopRecording;
+    }
+
+    function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            mediaRecorder.stop();
+            document.getElementById('startRecordingBtn').innerHTML = '<i class="fas fa-circle"></i> Start Recording';
+            document.getElementById('startRecordingBtn').onclick = startRecording;
+        }
+    }
+
+    function stopCamera() {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            stream = null;
+        }
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            mediaRecorder.stop();
+        }
+        document.getElementById('cameraContainer').style.display = 'none';
+        document.getElementById('startCameraBtn').style.display = 'block';
+        document.getElementById('startRecordingBtn').innerHTML = '<i class="fas fa-circle"></i> Start Recording';
+        document.getElementById('startRecordingBtn').onclick = startRecording;
+    }
+
+    // Form submission
+    uploadForm.addEventListener('submit', (e) => {
+        if (!fileInput.files[0]) {
+            e.preventDefault();
+            alert('Please select or capture a file first!');
+            return;
+        }
+
+        // Show loading spinner
+        loadingSpinner.classList.add('active');
+        document.getElementById('detectBtn').disabled = true;
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Accident Detection System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="text-center">
+            <h1 class="display-3 fw-bold text-primary mb-4">
+                <i class="fas fa-shield-alt"></i> Accident Detection System
+            </h1>
+            <p class="lead text-muted mb-4">
+                Real-time accident detection using advanced AI technology with YOLOv8, YOLOv9, and YOLOv11 models
+            </p>
+            <div class="mt-4">
+                {% if session.username %}
+                    <a href="{{ url_for('prediction') }}" class="btn btn-primary btn-lg btn-custom me-3">
+                        <i class="fas fa-camera"></i> Start Detection
+                    </a>
+                    <a href="{{ url_for('history') }}" class="btn btn-outline-primary btn-lg btn-custom">
+                        <i class="fas fa-history"></i> View History
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="btn btn-success btn-lg btn-custom me-3">
+                        <i class="fas fa-user-plus"></i> Get Started
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg btn-custom">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mt-5">
+        <div class="col-md-12 text-center mb-4">
+            <h2 class="fw-bold text-white">Key Features</h2>
+            <p class="text-white">Powered by cutting-edge deep learning technology</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card feature-box">
+                <div class="card-body">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h4>AI-Powered Detection</h4>
+                    <p class="text-muted">
+                        Utilizes YOLOv8, YOLOv9, and YOLOv11 models for accurate real-time accident detection
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card feature-box">
+                <div class="card-body">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h4>Instant Alerts</h4>
+                    <p class="text-muted">
+                        Automatic email notifications sent to administrators when accidents are detected
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card feature-box">
+                <div class="card-body">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h4>Real-Time Processing</h4>
+                    <p class="text-muted">
+                        Fast image processing and detection with minimal latency for quick response
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card feature-box">
+                <div class="card-body">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h4>High Accuracy</h4>
+                    <p class="text-muted">
+                        Advanced models trained on thousands of images for reliable accident detection
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card feature-box">
+                <div class="card-body">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <h4>Secure Access</h4>
+                    <p class="text-muted">
+                        User authentication and secure data storage for privacy protection
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card feature-box">
+                <div class="card-body">
+                    <div class="feature-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <h4>Detection History</h4>
+                    <p class="text-muted">
+                        Track and review all past detections with detailed logs and statistics
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Section -->
+    <div class="row mt-5 mb-5">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header text-center">
+                    <i class="fas fa-cogs"></i> How It Works
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="p-3">
+                                <i class="fas fa-user-plus fa-3x text-primary mb-3"></i>
+                                <h5>1. Register</h5>
+                                <p class="text-muted">Create your account to access the system</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3">
+                                <i class="fas fa-upload fa-3x text-success mb-3"></i>
+                                <h5>2. Upload Image</h5>
+                                <p class="text-muted">Upload traffic or surveillance images</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3">
+                                <i class="fas fa-search fa-3x text-warning mb-3"></i>
+                                <h5>3. AI Analysis</h5>
+                                <p class="text-muted">YOLO models analyze the image</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3">
+                                <i class="fas fa-bell fa-3x text-danger mb-3"></i>
+                                <h5>4. Get Alerts</h5>
+                                <p class="text-muted">Instant notifications if accident detected</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

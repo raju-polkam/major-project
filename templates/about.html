@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}About - Accident Detection System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Project Overview -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-info-circle"></i> About the Project
+                </div>
+                <div class="card-body">
+                    <h3 class="mb-3">Accident Detection and Alert System</h3>
+                    <p class="lead">
+                        An intelligent real-time solution designed to identify accidents using advanced 
+                        deep learning models from the YOLO (You Only Look Once) family.
+                    </p>
+                    <p>
+                        This system integrates YOLOv8, YOLOv9, and YOLOv11 models to improve both the 
+                        speed and accuracy of accident detection through image processing. The system 
+                        features a simple, user-friendly web interface that allows users to register, 
+                        log in, and upload images for analysis.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Technology Stack -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-laptop-code"></i> Technology Stack
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Backend Technologies</h5>
+                            <ul class="list-group">
+                                <li class="list-group-item">
+                                    <i class="fab fa-python text-primary"></i>
+                                    <strong>Python 3.8+</strong> - Core programming language
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fas fa-server text-success"></i>
+                                    <strong>Flask</strong> - Web framework
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fas fa-brain text-danger"></i>
+                                    <strong>PyTorch</strong> - Deep learning framework
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fas fa-robot text-warning"></i>
+                                    <strong>Ultralytics YOLO</strong> - Object detection models
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fas fa-database text-info"></i>
+                                    <strong>MySQL</strong> - Database management
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Frontend Technologies</h5>
+                            <ul class="list-group">
+                                <li class="list-group-item">
+                                    <i class="fab fa-html5 text-danger"></i>
+                                    <strong>HTML5</strong> - Structure
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fab fa-css3-alt text-primary"></i>
+                                    <strong>CSS3</strong> - Styling
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fab fa-js text-warning"></i>
+                                    <strong>JavaScript</strong> - Interactivity
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fab fa-bootstrap text-purple"></i>
+                                    <strong>Bootstrap 5</strong> - UI framework
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fas fa-icons text-info"></i>
+                                    <strong>Font Awesome</strong> - Icons
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- YOLO Models -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-brain"></i> YOLO Models Used
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center p-3">
+                                <h4 class="text-primary">YOLOv8</h4>
+                                <p>Fast and reliable object detection with excellent balance of speed and accuracy</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3">
+                                <h4 class="text-success">YOLOv9</h4>
+                                <p>Enhanced accuracy in complex scenarios with improved detection capabilities</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3">
+                                <h4 class="text-danger">YOLOv11</h4>
+                                <p>Cutting-edge improvements for superior real-time performance</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-star"></i> Key Features
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success"></i>
+                                    Real-time accident detection using AI
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success"></i>
+                                    Automated email alerts to administrators
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success"></i>
+                                    Multiple YOLO model support
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success"></i>
+                                    User authentication and authorization
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success"></i>
+                                    Detection history tracking
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success"></i>
+                                    Visual bounding box annotations
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success"></i>
+                                    Confidence score display
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success"></i>
+                                    Responsive web design
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Architecture -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-sitemap"></i> System Workflow
+                </div>
+                <div class="card-body">
+                    <ol class="list-group list-group-numbered">
+                        <li class="list-group-item">User registers and logs into the system</li>
+                        <li class="list-group-item">User uploads traffic/surveillance image</li>
+                        <li class="list-group-item">User selects YOLO model (v8/v9/v11)</li>
+                        <li class="list-group-item">System processes image through selected model</li>
+                        <li class="list-group-item">AI analyzes image for accident detection</li>
+                        <li class="list-group-item">System generates result with bounding boxes</li>
+                        <li class="list-group-item">If accident detected, automated email alert sent to admin</li>
+                        <li class="list-group-item">Detection saved to database with timestamp</li>
+                        <li class="list-group-item">User views result and can access history</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Developer Info -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-user-tie"></i> Developer Information
+                </div>
+                <div class="card-body text-center">
+                    <h4 class="mb-3">Polkam Raju</h4>
+                    <p class="text-muted">
+                        <i class="fas fa-graduation-cap"></i>
+                        B.Tech in Electornics and Communication Engineering
+                    </p>
+                    <p class="mb-3">
+                        <strong>Areas of Interest:</strong><br>
+                        Machine Learning | Deep Learning |artifical intelligence| Image Processing
+                    </p>
+                    <div class="mt-3">
+                        <a href="#" class="btn btn-outline-primary btn-sm me-2">
+                            <i class="fab fa-github"></i> GitHub
+                        </a>
+                        <a href="#" class="btn btn-outline-info btn-sm me-2">
+                            <i class="fab fa-linkedin"></i> LinkedIn
+                        </a>
+                        <a href="#" class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-envelope"></i> Email
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Goals -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-bullseye"></i> Project Objectives
+                </div>
+                <div class="card-body">
+                    <p>
+                        The primary objective of this project is to develop an automated solution for 
+                        real-time accident detection that can:
+                    </p>
+                    <ul>
+                        <li>Reduce response time in emergency situations</li>
+                        <li>Minimize human error in accident detection</li>
+                        <li>Provide accurate and reliable detection using AI</li>
+                        <li>Enable integration with traffic monitoring systems</li>
+                        <li>Support emergency response coordination</li>
+                        <li>Maintain comprehensive detection logs for analysis</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Future Scope -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-rocket"></i> Future Enhancements
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Real-time video stream processing</li>
+                        <li>Integration with CCTV camera networks</li>
+                        <li>Mobile application development</li>
+                        <li>GPS location tracking and mapping</li>
+                        <li>Multi-language support</li>
+                        <li>Advanced analytics dashboard</li>
+                        <li>Integration with emergency services systems</li>
+                        <li>SMS alert functionality</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

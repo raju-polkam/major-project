@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+
+{% block title %}Detection Results{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-container {
+        animation: fadeIn 0.5s;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-card {
+        border-left: 5px solid;
+    }
+
+    .result-card.accident {
+        border-left-color: #e74c3c;
+        background: #fff5f5;
+    }
+
+    .result-card.safe {
+        border-left-color: #2ecc71;
+        background: #f0fff4;
+    }
+
+    .result-image {
+        max-width: 100%;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .confidence-bar {
+        height: 30px;
+        border-radius: 15px;
+        background: #ecf0f1;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .confidence-fill {
+        height: 100%;
+        transition: width 1s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+    }
+
+    .action-button {
+        margin: 5px;
+    }
+
+    .detail-box {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container result-container">
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Result Header -->
+            <div class="card result-card {% if result.accident_detected %}accident{% else %}safe{% endif %} mb-4">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-2 text-center">
+                            {% if result.accident_detected %}
+                                <i class="fas fa-exclamation-triangle fa-5x text-danger"></i>
+                            {% else %}
+                                <i class="fas fa-check-circle fa-5x text-success"></i>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-10">
+                            {% if result.accident_detected %}
+                                <h2 class="text-danger mb-2">
+                                    <i class="fas fa-bell"></i> ACCIDENT DETECTED!
+                                </h2>
+                                <p class="lead mb-0">
+                                    An accident has been identified in the uploaded image. 
+                                    Admin has been automatically notified via email.
+                                </p>
+                            {% else %}
+                                <h2 class="text-success mb-2">
+                                    <i class="fas fa-shield-alt"></i> No Accident Detected
+                                </h2>
+                                <p class="lead mb-0">
+                                    The uploaded image appears to be safe. No accidents were identified.
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detection Details -->
+            <div class="row">
+                <div class="col-md-8">
+                    <!-- Original Captured Image -->
+                    {% if original_path %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-camera"></i> Original Captured Image
+                        </div>
+                        <div class="card-body text-center">
+                            {% if media_type == 'video' %}
+                                <video controls class="result-image" style="max-width: 100%; max-height: 400px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+                                    <source src="{{ url_for('static', filename=original_path.replace('static/', '')) }}" type="video/webm">
+                                    Your browser does not support the video tag.
+                                </video>
+                                <div class="mt-3">
+                                    <small class="text-muted">
+                                        Original captured video from camera
+                                    </small>
+                                </div>
+                            {% else %}
+                                <img src="{{ url_for('static', filename=original_path.replace('static/', '')) }}"
+                                     alt="Original Captured Image" class="result-image">
+                                <div class="mt-3">
+                                    <small class="text-muted">
+                                        Original captured image from camera
+                                    </small>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Analyzed Image -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-search"></i> Detected Objects
+                        </div>
+                        <div class="card-body text-center">
+                            {% if media_type == 'video' %}
+                                <video controls class="result-image" style="max-width: 100%; max-height: 400px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+                                    <source src="{{ url_for('static', filename=media_path.replace('static/', '')) }}" type="video/avi">
+                                    Your browser does not support the video tag.
+                                </video>
+                                <div class="mt-3">
+                                    <small class="text-muted">
+                                        Video processed with bounding boxes and detection labels
+                                    </small>
+                                </div>
+                            {% else %}
+                                <img src="{{ url_for('static', filename=media_path.replace('static/', '')) }}"
+                                     alt="Detection Result" class="result-image">
+                                <div class="mt-3">
+                                    <small class="text-muted">
+                                        Image processed with bounding boxes and detection labels
+                                    </small>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <!-- Detection Statistics -->
+                    <div class="detail-box">
+                        <h5 class="mb-3">
+                            <i class="fas fa-chart-bar"></i> Detection Details
+                        </h5>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Model Used:</label>
+                            <div class="badge bg-primary fs-6">
+                                {{ model_used.upper() }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Confidence Level:</label>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill {% if result.accident_detected %}bg-danger{% else %}bg-success{% endif %}" 
+                                     style="width: {{ result.confidence * 100 }}%;">
+                                    {{ "%.1f"|format(result.confidence * 100) }}%
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Status:</label>
+                            <div>
+                                {% if result.accident_detected %}
+                                    <span class="badge bg-danger fs-6">ACCIDENT</span>
+                                {% else %}
+                                    <span class="badge bg-success fs-6">SAFE</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if result.classes %}
+                        <div class="mb-3">
+                            <label class="form-label">Detected Objects:</label>
+                            <ul class="list-unstyled">
+                                {% for cls in result.classes %}
+                                <li>
+                                    <i class="fas fa-check-circle text-warning"></i>
+                                    {{ cls|title }}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="form-label">Timestamp:</label>
+                            <div>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock"></i>
+                                    {{ now().strftime('%Y-%m-%d %H:%M:%S') }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alert Status -->
+                    {% if result.accident_detected %}
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-envelope"></i> Alert Sent
+                        </h6>
+                        <p class="mb-0">
+                            <small>
+                                Admin has been notified via email with the detection details and image.
+                            </small>
+                        </p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Actions -->
+                    <div class="detail-box">
+                        <h6 class="mb-3">
+                            <i class="fas fa-tasks"></i> Actions
+                        </h6>
+
+                        {% if result.accident_detected and result.classes %}
+                        <div class="alert alert-danger mb-3">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-exclamation-triangle"></i> Detected Objects in Accident
+                            </h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for cls in result.classes %}
+                                <span class="badge bg-danger fs-6">
+                                    <i class="fas fa-car"></i> {{ cls|title }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            <hr>
+                            <small class="text-muted">
+                                <i class="fas fa-save"></i> Detection details saved to database
+                            </small>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('prediction') }}" class="btn btn-primary action-button">
+                                <i class="fas fa-camera"></i> Detect Another {{ media_type|title if media_type else 'Image' }}
+                            </a>
+                            <a href="{{ url_for('history') }}" class="btn btn-info action-button">
+                                <i class="fas fa-history"></i> View History
+                            </a>
+                            <button onclick="window.print()" class="btn btn-secondary action-button">
+                                <i class="fas fa-print"></i> Print Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            {% if result.accident_detected %}
+            <div class="card mt-4">
+                <div class="card-header bg-danger text-white">
+                    <i class="fas fa-exclamation-circle"></i> Emergency Response Recommendations
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-phone-alt text-danger"></i> Immediate Actions</h6>
+                            <ul>
+                                <li>Verify the incident location</li>
+                                <li>Contact emergency services</li>
+                                <li>Dispatch response team</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-users text-warning"></i> Notify</h6>
+                            <ul>
+                                <li>Police department</li>
+                                <li>Medical services</li>
+                                <li>Traffic control</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-clipboard-list text-info"></i> Documentation</h6>
+                            <ul>
+                                <li>Save detection report</li>
+                                <li>Log incident details</li>
+                                <li>Update response status</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Animate confidence bar on page load
+    window.addEventListener('load', function() {
+        const confidenceFill = document.querySelector('.confidence-fill');
+        if (confidenceFill) {
+            confidenceFill.style.width = '0%';
+            setTimeout(() => {
+                confidenceFill.style.width = '{{ result.confidence * 100 }}%';
+            }, 100);
+        }
+    });
+</script>
+{% endblock %}
